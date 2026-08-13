@@ -65,6 +65,56 @@
 //
 //                        
 
+task stop_ext_desc;
+
+integer n;
+reg [31:0] csr_value;
+
+begin
+$display("External descriptor STOP test");
+
+s0.delay = 15;
+s1.delay = 0;
+
+s0.mem[0] = 32'h001c_0004;
+s0.mem[1] = 32'h0000_0100;
+s0.mem[2] = 32'h0000_0400;
+s0.mem[3] = 32'h0000_0000;
+
+for(n=0;n<4;n=n+1)
+   begin
+	s0.mem[64+n] = 32'h1234_0000+n;
+	s0.mem[256+n] = 32'hdead_beef;
+   end
+
+m0.wb_wr1(`REG_BASE + `PTR0, 4'hf, 32'h0000_0000);
+m0.wb_wr1(`REG_BASE + `CH0_CSR, 4'hf, 32'h0000_0099);
+
+wait(u0.u2.state == u0.u2.LD_DESC1);
+m0.wb_wr1(`REG_BASE + `CH0_CSR, 4'hf, 32'h0000_0200);
+
+repeat(300) @(posedge clk);
+
+for(n=0;n<4;n=n+1)
+   if(s0.mem[256+n] !== 32'hdead_beef)
+      begin
+	$display("ERROR: write after STOP at word %0d", n);
+	error_cnt = error_cnt + 1;
+      end
+
+m0.wb_rd1(`REG_BASE + `CH0_CSR, 4'hf, csr_value);
+if(!csr_value[`WDMA_ERR])
+   begin
+	$display("ERROR: STOP did not set ERR");
+	error_cnt = error_cnt + 1;
+   end
+
+show_errors;
+end
+
+endtask
+
+
 task sw_ext_desc1;
 input		quick;
 
@@ -2496,7 +2546,3 @@ $display("*****************************************************\n\n");
 end
 
 endtask
-
-
-
-

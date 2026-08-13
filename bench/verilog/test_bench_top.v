@@ -225,6 +225,9 @@ initial
 
 	// HERE IS WHERE THE TEST CASES GO ...
 
+`ifdef STOP_EXT_DESC_TEST
+	stop_ext_desc;
+`else
 if(1)	// Full Regression Run
    begin
 $display(" ......................................................");
@@ -277,6 +280,7 @@ else
    	repeat(100)	@(posedge clk);
 
    end
+`endif
 
    	repeat(100)	@(posedge clk);
    	$finish;
@@ -448,4 +452,3 @@ wb_mast	m1(
 `include "tests.v"
 
 endmodule
-
