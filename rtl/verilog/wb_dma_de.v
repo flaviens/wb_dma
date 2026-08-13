@@ -485,7 +485,7 @@ always @(state or pause_req or dma_abort_r or de_start or rd_ack or wr_ack or
 	ld_desc_sel = 1'b0;
 	paused = 1'b0;
 
-	if(dma_abort_r && state != IDLE)	next_state = UPDATE;
+	if(dma_abort_r && state != IDLE && state != UPDATE)	next_state = UPDATE;
 	else
 	case(state)		// synopsys parallel_case full_case
 

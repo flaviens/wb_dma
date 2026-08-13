@@ -93,6 +93,15 @@ m0.wb_wr1(`REG_BASE + `CH0_CSR, 4'hf, 32'h0000_0099);
 wait(u0.u2.state == u0.u2.LD_DESC1);
 m0.wb_wr1(`REG_BASE + `CH0_CSR, 4'hf, 32'h0000_0200);
 
+force u0.u2.dma_abort_r = 1'b1;
+repeat(3) @(posedge clk);
+if(u0.u2.state !== u0.u2.IDLE)
+   begin
+	$display("ERROR: held STOP stalled UPDATE");
+	error_cnt = error_cnt + 1;
+   end
+release u0.u2.dma_abort_r;
+
 repeat(300) @(posedge clk);
 
 for(n=0;n<4;n=n+1)
